@@ -133,9 +133,10 @@ export function matchPrices(products: TCGProduct[], prices: TCGPrice[]): PriceEn
       const hp = priceMap.get(`${product.productId}::Holofoil`);
       if (hp) {
         const marketPrice = hp.marketPrice ?? 0;
+        const lowPrice    = hp.lowPrice    ?? 0;
         const midPrice    = hp.midPrice    ?? 0;
-        if (marketPrice > 0 || midPrice > 0) {
-          entries.push({ productId: product.productId, name: product.name, rarity: patternRarity, subType: 'Reverse Holofoil', marketPrice, midPrice, image });
+        if (marketPrice > 0 || lowPrice > 0 || midPrice > 0) {
+          entries.push({ productId: product.productId, name: product.name, rarity: patternRarity, subType: 'Reverse Holofoil', marketPrice, lowPrice, midPrice, image });
         }
       }
       continue; // pattern cards have no Normal or separate RH entry
@@ -147,9 +148,10 @@ export function matchPrices(products: TCGProduct[], prices: TCGPrice[]): PriceEn
     const effectivePrice = normalPrice ?? holoPrice;
     if (effectivePrice) {
       const marketPrice = effectivePrice.marketPrice ?? 0;
+      const lowPrice    = effectivePrice.lowPrice    ?? 0;
       const midPrice    = effectivePrice.midPrice    ?? 0;
-      if (marketPrice > 0 || midPrice > 0) {
-        entries.push({ productId: product.productId, name: product.name, rarity, subType: 'Normal', marketPrice, midPrice, image });
+      if (marketPrice > 0 || lowPrice > 0 || midPrice > 0) {
+        entries.push({ productId: product.productId, name: product.name, rarity, subType: 'Normal', marketPrice, lowPrice, midPrice, image });
       }
     }
 
@@ -157,9 +159,10 @@ export function matchPrices(products: TCGProduct[], prices: TCGPrice[]): PriceEn
     const rhPrice = priceMap.get(`${product.productId}::Reverse Holofoil`);
     if (rhPrice) {
       const marketPrice = rhPrice.marketPrice ?? 0;
+      const lowPrice    = rhPrice.lowPrice    ?? 0;
       const midPrice    = rhPrice.midPrice    ?? 0;
-      if (marketPrice > 0 || midPrice > 0) {
-        entries.push({ productId: product.productId, name: product.name, rarity, subType: 'Reverse Holofoil', marketPrice, midPrice, image });
+      if (marketPrice > 0 || lowPrice > 0 || midPrice > 0) {
+        entries.push({ productId: product.productId, name: product.name, rarity, subType: 'Reverse Holofoil', marketPrice, lowPrice, midPrice, image });
       }
     }
   }

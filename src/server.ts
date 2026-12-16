@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import cron from 'node-cron';
 import { fetchProducts, fetchPrices, extractCards, matchPrices, ExtendedDataEntry } from './tcgcsv';
-import { calculateEV } from './calculator';
+import { calculateEV, listedPrice } from './calculator';
 import { SUPPORTED_SETS, DEFAULT_SET_ID } from './sets';
 import { scanCard } from './spike-check';
 import { ScanCardResult } from './types';
@@ -129,7 +129,7 @@ app.get('/api/analyze', async (req, res) => {
       const boxEntry = boxProduct
         ? prices.find((pr) => pr.productId === boxProduct.productId && pr.subTypeName === 'Normal')
         : undefined;
-      const fetched = boxEntry ? (boxEntry.marketPrice ?? boxEntry.midPrice ?? null) : null;
+      const fetched = boxEntry ? (boxEntry.marketPrice || boxEntry.lowPrice || boxEntry.midPrice || null) : null;
 
       let priceMsg: string;
       if (fetched !== null) {
@@ -148,7 +148,7 @@ app.get('/api/analyze', async (req, res) => {
         const bundleEntry = bundleProduct
           ? prices.find((pr) => pr.productId === bundleProduct.productId && pr.subTypeName === 'Normal')
           : undefined;
-        const bundlePrice = bundleEntry ? (bundleEntry.marketPrice ?? bundleEntry.midPrice ?? null) : null;
+        const bundlePrice = bundleEntry ? (bundleEntry.marketPrice || bundleEntry.lowPrice || bundleEntry.midPrice || null) : null;
         if (bundlePrice !== null) {
           boxCost = bundlePrice * 6;
           boxPriceSource = 'bundle';
@@ -208,7 +208,7 @@ app.get('/api/scan-set', async (req, res) => {
     // Filter to cards with market price >= $1; one entry per card+subType
     const MIN_PRICE = 1.0;
     const eligible = entries.filter(e => {
-      const price = e.marketPrice > 0 ? e.marketPrice : e.midPrice;
+      const price = listedPrice(e);
       return price >= MIN_PRICE;
     });
 
@@ -221,7 +221,7 @@ app.get('/api/scan-set', async (req, res) => {
     for (let i = 0; i < eligible.length; i += BATCH_SIZE) {
       const batch = eligible.slice(i, i + BATCH_SIZE);
       await Promise.all(batch.map(async (entry, batchIdx) => {
-        const marketPrice = entry.marketPrice > 0 ? entry.marketPrice : entry.midPrice;
+        const marketPrice = listedPrice(entry);
         const key = `${entry.productId}:${entry.subType}`;
         const cached = scanCache.get(key);
         let result: ScanCardResult;
